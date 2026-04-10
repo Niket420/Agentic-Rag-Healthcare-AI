@@ -41,20 +41,27 @@ def decompose_query(query):
 
 
 def reason_and_answer(query, context):
-    """
-    Agent 2: Reasoning + synthesis
-    """
-
     context_text = "\n\n".join([
         f"[{c['metadata']['doc_id']}] {c['text']}"
         for c in context
     ])
 
     prompt = f"""
-    Answer the question using ONLY the context below.
-    Provide reasoning and cite doc_id for each claim.
+    You are answering a question using retrieved documents.
 
-    Question: {query}
+    Rules:
+    - Use ONLY the provided context.
+    - Every factual statement MUST include [doc_id].
+    - If answer is not found, return: "Not Able To Find the answer"
+    - Keep answer concise and to the point.
+    - Combine information across multiple documents if needed.
+
+    Output format:
+    Answer:
+    <final answer with citations>
+
+    Question:
+    {query}
 
     Context:
     {context_text}

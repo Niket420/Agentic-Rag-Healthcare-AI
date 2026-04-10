@@ -26,7 +26,7 @@ def load_data(folder_path):
 
 
 
-def chunk_text(text, size=500, overlap=100):
+def chunk_text(text, size=150, overlap=30):
     words = text.split()
     chunks = []
 
@@ -120,7 +120,7 @@ def run_pipeline(query, index, id_to_doc, history=None):
     # -----------------------
     all_results = []
     for sq in sub_queries:
-        results = retrieve_data(sq, index, id_to_doc, k=3)
+        results = retrieve_data(sq, index, id_to_doc, k=5)
         all_results.extend(results)
 
     # -----------------------
