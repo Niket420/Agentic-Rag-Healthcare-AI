@@ -47,25 +47,26 @@ def reason_and_answer(query, context):
     ])
 
     prompt = f"""
-    You are answering a question using retrieved documents.
+        You are answering using retrieved documents.
 
-    Rules:
-    - Use ONLY the provided context.
-    - Every factual statement MUST include [doc_id].
-    - If answer is not found, return: "Not Able To Find the answer"
-    - Keep answer concise and to the point.
-    - Combine information across multiple documents if needed.
+        STRICT RULES:
+        - Use ONLY the provided context.
+        - DO NOT use any prior knowledge.
+        - If ANY part of the question is not found in the context, return:
+        "Not Able To Find the answer"
+        - DO NOT guess or assume anything.
+        - Every statement MUST include correct [doc_id] from context.
 
-    Output format:
-    Answer:
-    <final answer with citations>
+        OUTPUT:
+        Answer:
+        <final answer with citations only>
 
-    Question:
-    {query}
+        Question:
+        {query}
 
-    Context:
-    {context_text}
-    """
+        Context:
+        {context_text}
+        """
 
     return call_llm(prompt)
 
