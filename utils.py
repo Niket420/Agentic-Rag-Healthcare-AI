@@ -98,20 +98,47 @@ def rewrite_query(query, history):
     return call_llm(prompt).strip()
 
 
+def normalize_query(query):
+    """
+    Convert user query into retrieval-friendly query
+    """
+
+    prompt = f"""
+    Convert the question into a search-friendly query.
+
+    Rules:
+    - Use keywords likely to appear in documents
+    - Replace vague words with specific ones
+    - Keep it concise
+    - DO NOT explain
+
+    Question:
+    {query}
+    """
+
+    return call_llm(prompt).strip()
+
+
 
 def run_pipeline(query, index, id_to_doc, history=None):
 
     # -----------------------
-    # STEP 1: Rewrite ONLY if needed
+    # STEP 0: Normalize query (NEW)
+    # -----------------------
+    query = normalize_query(query)
+
+    # -----------------------
+    # STEP 1: Rewrite (if needed)
     # -----------------------
     if history and is_followup(query):
         query = rewrite_query(query, history)
 
     # -----------------------
-    # STEP 2: Decompose ONLY if needed
+    # STEP 2: Decompose (if needed)
     # -----------------------
     if is_complex(query):
         sub_queries = decompose_query(query)
+        sub_queries = sub_queries[:3]
     else:
         sub_queries = [query]
 
@@ -120,7 +147,13 @@ def run_pipeline(query, index, id_to_doc, history=None):
     # -----------------------
     all_results = []
     for sq in sub_queries:
-        results = retrieve_data(sq, index, id_to_doc, k=5)
+
+        # dynamic k boost
+        k = 5
+        if "chatrwd" in sq.lower():
+            k = 8
+
+        results = retrieve_data(sq, index, id_to_doc, k=k)
         all_results.extend(results)
 
     # -----------------------
@@ -135,7 +168,7 @@ def run_pipeline(query, index, id_to_doc, history=None):
             seen.add(key)
             final_context.append(r)
 
-    final_context = final_context[:5]
+    final_context = final_context[:7]
 
     # -----------------------
     # STEP 5: No retrieval fallback
